@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """
 Gerador de Provas Unicid - Versão Web
-Versão 3.9.0
+Versão 3.10.0
 Gera provas com questões de múltipla escolha e dissertativas,
 já no formato da Unicid
 
@@ -23,6 +23,8 @@ Este programa é Software Livre licenciado sob a GPL v3+.
 Veja https://www.gnu.org/licenses/ para mais detalhes.
 
 ChangeLog
+3.10.0 dez/2026: Banco de Questões filtra por avaliação (Exercício, Simulado,
+                  Revisão, A1, A2, AF); trava dos 10% religada
 3.9.0 out/2026: Botão "Abrir o BancoProvas" na sub-aba Banco de Questões
 3.8.1 out/2026: Banco de Questões exige login Google (st.login) em vez de e-mail
                   digitado; as demais sub-abas continuam sem login
@@ -2126,7 +2128,8 @@ def _ui_carregar_banco():
     _dias  = [None] + list(_banco.DIAS) + ["sem"]
     _turno = [None] + list(_banco.TURNOS)
     _turma = [None] + list(_banco.TURMAS)
-    col_dia, col_turno, col_turma = st.columns(3)
+    _aval  = [None] + list(_banco.AVALIACOES) + ["sem"]
+    col_dia, col_turno, col_turma, col_aval = st.columns(4)
     with col_dia:
         dia = st.selectbox(
             "Dia da semana", _dias, key="banco_dia",
@@ -2142,7 +2145,13 @@ def _ui_carregar_banco():
             "Turma", _turma, key="banco_turma",
             format_func=lambda v: "Qualquer" if v is None else f"Turma {v}",
         )
-    st.caption("Questões sem turno ou turma definidos servem para qualquer turno ou turma.")
+    with col_aval:
+        avaliacao = st.selectbox(
+            "Avaliação", _aval, key="banco_avaliacao",
+            format_func=lambda v: "Qualquer" if v is None else (
+                "Sem avaliação definida" if v == "sem" else _banco.AVALIACOES[v]),
+        )
+    st.caption("Questões sem turno, turma ou avaliação definidos servem para qualquer um.")
 
     col_carregar, col_limpar = st.columns(2)
     with col_carregar:
@@ -2156,6 +2165,7 @@ def _ui_carregar_banco():
             try:
                 res = _banco.carregar_questoes_banco(
                     db, prof["uid"], disciplina["id"], dia=dia, turno=turno, turma=turma,
+                    avaliacao=avaliacao,
                 )
                 imagens, sem_imagem = _banco.baixar_imagens(db, res["imagens"])
             except Exception as e:
@@ -2479,7 +2489,7 @@ def _img(nome):
 
 def _ui_manual():
     st.header("Manual do Usuário")
-    st.caption("Versão 3.9.0 · Prof.Me. Cid R. Andrade · Co-Autor: Prof.Me. Rafael Cotrin (v3.4.0+)")
+    st.caption("Versão 3.10.0 · Prof.Me. Cid R. Andrade · Co-Autor: Prof.Me. Rafael Cotrin (v3.4.0+)")
     st.divider()
 
     # 1. Introdução
@@ -2630,8 +2640,9 @@ o banco de questões dos professores da Unicid.
 1. Abra a sub-aba **🗄️ Banco de Questões**.
 2. Clique em **Entrar com Google** e use a **mesma conta Google do seu login na Ágora**.
    A página recarrega ao voltar do login: entre antes de preencher o resto da prova.
-3. Escolha a **disciplina** e, se quiser, filtre por **dia da semana**, **turno** e **turma**
-   (questões sem turno ou turma definidos servem para qualquer um).
+3. Escolha a **disciplina** e, se quiser, filtre por **dia da semana**, **turno**, **turma**
+   e **avaliação** (Exercício, Simulado, Revisão, A1, A2, AF). Questões sem turno, turma ou
+   avaliação definidos servem para qualquer um.
 4. Clique em **Carregar questões do banco** e depois em **Gerar Provas**.
 
 **Quais questões aparecem:** quem contribuiu com **10% ou mais** das questões ativas da
@@ -3376,7 +3387,7 @@ def main():
 
     st.divider()
     st.caption(
-        "Versão 3.9.0 · Prof.Me. Cid R. Andrade · "
+        "Versão 3.10.0 · Prof.Me. Cid R. Andrade · "
         "[profandrade@gmail.com](mailto:profandrade@gmail.com) · "
         "Co-Autor: Prof.Me. Rafael Cotrin (v3.4.0+)"
     )

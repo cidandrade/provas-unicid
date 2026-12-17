@@ -32,6 +32,12 @@ DIAS = {
 }
 TURNOS = {"matutino": "Matutino", "noturno": "Noturno"}
 TURMAS = ("A", "B")
+# Avaliações em que a questão pode ser usada: mesmos códigos e ordem de
+# BancoProvas/src/services/avaliacoes.ts. Questão sem nenhuma é genérica.
+AVALIACOES = {
+    "exercicio": "Exercício", "simulado": "Simulado", "revisao": "Revisão",
+    "a1": "A1", "a2": "A2", "af": "AF",
+}
 
 
 def criar_cliente(info):
@@ -74,8 +80,6 @@ def buscar_professor_por_email(db, email):
 
 def elegivel(stats, uid):
     """Regra dos 10%: 10 * meu >= total (com total > 0)."""
-    # TEMPORÁRIO: trava dos 10% desligada (remover esta linha para restaurar).
-    return True
     if not stats:
         return False
     total = stats.get("total", 0) or 0
@@ -140,6 +144,20 @@ def atende_filtro(questao, dia=None, turno=None, turma=None):
     return True
 
 
+def atende_avaliacao(questao, avaliacao=None):
+    """
+    A questão serve para a avaliação filtrada? avaliacao: None = todas, 'sem' = só
+    as genéricas (sem avaliação marcada). A genérica serve para qualquer avaliação.
+    """
+    marcadas = questao.get("avaliacoes")
+    marcadas = [a for a in marcadas if a in AVALIACOES] if isinstance(marcadas, list) else []
+    if avaliacao is None:
+        return True
+    if avaliacao == "sem":
+        return not marcadas
+    return not marcadas or avaliacao in marcadas
+
+
 def _limpar_enunciado(texto):
     texto = texto or ""
     return _IMG_TAG_PAT.sub("", texto).strip()
@@ -155,7 +173,7 @@ def _converter_objetiva(enunciado, alternativas):
     return (enunciado, corretas[0], corretas[0], *distratores)
 
 
-def carregar_questoes_banco(db, uid, disciplina_id, dia=None, turno=None, turma=None):
+def carregar_questoes_banco(db, uid, disciplina_id, dia=None, turno=None, turma=None, avaliacao=None):
     """
     Carrega as questões ativas que o professor pode ver na disciplina.
 
@@ -184,7 +202,7 @@ def carregar_questoes_banco(db, uid, disciplina_id, dia=None, turno=None, turma=
     objetivas, dissertativas, imagens = [], [], {}
     ignoradas = sem_texto = 0
     for qid, q in docs:
-        if not atende_filtro(q, dia, turno, turma):
+        if not atende_filtro(q, dia, turno, turma) or not atende_avaliacao(q, avaliacao):
             continue
         enunciado = _limpar_enunciado(q.get("enunciado"))
         if not enunciado:
