@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """
 Gerador de Provas Unicid - Versão Web
-Versão 3.10.0
+Versão 3.10.1
 Gera provas com questões de múltipla escolha e dissertativas,
 já no formato da Unicid
 
@@ -23,6 +23,7 @@ Este programa é Software Livre licenciado sob a GPL v3+.
 Veja https://www.gnu.org/licenses/ para mais detalhes.
 
 ChangeLog
+3.10.1 dez/2026: Filtro de dia aceita as questões de qualquer dia (sem dia definido)
 3.10.0 dez/2026: Banco de Questões filtra por avaliação (Exercício, Simulado,
                   Revisão, A1, A2, AF); trava dos 10% religada
 3.9.0 out/2026: Botão "Abrir o BancoProvas" na sub-aba Banco de Questões
@@ -2133,7 +2134,7 @@ def _ui_carregar_banco():
     with col_dia:
         dia = st.selectbox(
             "Dia da semana", _dias, key="banco_dia",
-            format_func=lambda v: "Todos" if v is None else ("Sem dia definido" if v == "sem" else _banco.DIAS[v]),
+            format_func=lambda v: "Todos" if v is None else ("Só as de qualquer dia" if v == "sem" else _banco.DIAS[v]),
         )
     with col_turno:
         turno = st.selectbox(
@@ -2151,7 +2152,7 @@ def _ui_carregar_banco():
             format_func=lambda v: "Qualquer" if v is None else (
                 "Sem avaliação definida" if v == "sem" else _banco.AVALIACOES[v]),
         )
-    st.caption("Questões sem turno, turma ou avaliação definidos servem para qualquer um.")
+    st.caption("Questões sem dia, turno, turma ou avaliação definidos servem para qualquer um.")
 
     col_carregar, col_limpar = st.columns(2)
     with col_carregar:
@@ -2489,7 +2490,7 @@ def _img(nome):
 
 def _ui_manual():
     st.header("Manual do Usuário")
-    st.caption("Versão 3.10.0 · Prof.Me. Cid R. Andrade · Co-Autor: Prof.Me. Rafael Cotrin (v3.4.0+)")
+    st.caption("Versão 3.10.1 · Prof.Me. Cid R. Andrade · Co-Autor: Prof.Me. Rafael Cotrin (v3.4.0+)")
     st.divider()
 
     # 1. Introdução
@@ -3387,7 +3388,7 @@ def main():
 
     st.divider()
     st.caption(
-        "Versão 3.10.0 · Prof.Me. Cid R. Andrade · "
+        "Versão 3.10.1 · Prof.Me. Cid R. Andrade · "
         "[profandrade@gmail.com](mailto:profandrade@gmail.com) · "
         "Co-Autor: Prof.Me. Rafael Cotrin (v3.4.0+)"
     )

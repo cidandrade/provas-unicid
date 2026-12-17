@@ -129,13 +129,13 @@ def elegivel_para_disciplina(db, uid, disciplina_id):
 
 def atende_filtro(questao, dia=None, turno=None, turma=None):
     """
-    A questão serve para a aula filtrada? dia: None = todos, 'sem' = só as sem
-    dia definido. Turno/turma em branco na questão valem para qualquer um.
+    A questão serve para a aula filtrada? dia: None = todos, 'sem' = só as de
+    qualquer dia. Dia/turno/turma em branco na questão valem para qualquer um.
     """
     q_dia, q_turno, q_turma = questao.get("dia"), questao.get("turno"), questao.get("turma")
     if dia == "sem" and q_dia:
         return False
-    if dia and dia != "sem" and q_dia != dia:
+    if dia and dia != "sem" and q_dia and q_dia != dia:
         return False
     if turno and q_turno and q_turno != turno:
         return False
